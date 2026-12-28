@@ -6,4 +6,55 @@ push:
 paths:
 - '.github/workflows/build-apk.yml'
 
-... existing code ...
+permissions:
+contents: read
+
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: '20'
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: 'temurin'
+      java-version: '17'
+
+  - name: Check manifest availability
+    run: |
+      MANIFEST_URL="https://tomeruh-create.github.io/kalisteniks-takip/manifest.json"
+      echo "Checking $MANIFEST_URL"
+      curl -fsSL "$MANIFEST_URL" -o /tmp/manifest.json || {
+        echo "manifest.json bulunamadi. PWA manifest dosyasi olmadan Bubblewrap otomatik APK uretmez."
+        exit 1
+      }
+
+  - name: Install Bubblewrap
+    run: npm install -g @bubblewrap/cli
+
+  - name: Initialize and build TWA APK
+    run: |
+      mkdir -p /tmp/twa
+      cd /tmp/twa
+      yes | bubblewrap init --manifest="https://tomeruh-create.github.io/kalisteniks-takip/manifest.json" || true
+      bubblewrap build
+
+  - name: Collect APK
+    run: |
+      mkdir -p /tmp/apk-out
+      find /tmp/twa -name "*.apk" -exec cp {} /tmp/apk-out/ \;
+      ls -la /tmp/apk-out
+
+  - name: Upload APK Artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: BarFlow-APK
+      path: /tmp/apk-out/*.apk
+      if-no-files-found: error
