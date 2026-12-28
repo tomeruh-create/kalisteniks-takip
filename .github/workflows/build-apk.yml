@@ -1,4 +1,4 @@
-name: Build APK
+... existing code ...
 
 on:
 workflow_dispatch:
@@ -14,86 +14,5 @@ build:
 runs-on: ubuntu-latest
 steps:
 - name: Checkout repository
-uses: actions/checkout@v4
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
-
-  - name: Setup Java (JDK 17)
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
-
-  - name: Install Bubblewrap CLI
-    run: npm install -g @bubblewrap/cli
-
-  - name: Generate keystore
-    run: |
-      keytool -genkeypair -v -keystore barflow.keystore \
-        -alias barflow -keyalg RSA -keysize 2048 -validity 10000 \
-        -storepass 123456 -keypass 123456 \
-        -dname "CN=BarFlow, OU=App, O=Tomeruh, L=Bursa, S=Bursa, C=TR"
-
-  - name: Init & Build TWA APK
-    run: |
-      set -e
-      mkdir -p android-twa
-      cd android-twa
-
-      # Manifest erişilebilirliğini kontrol et (yoksa 404 hatasını net gör)
-      curl -fsSL https://tomeruh-create.github.io/kalisteniks-takip/manifest.json -o manifest-check.json
-      rm -f manifest-check.json
-
-      # Etkileşimsiz TWA manifest dosyası oluştur
-      cat <<'EOF' > twa-manifest.json
-      {
-        "packageId": "com.tomeruh.barflow",
-        "host": "tomeruh-create.github.io",
-        "name": "BarFlow",
-        "launcherName": "BarFlow",
-        "display": "standalone",
-        "themeColor": "#0f172a",
-        "navigationColor": "#0f172a",
-        "navigationColorDark": "#0f172a",
-        "navigationDividerColor": "#0f172a",
-        "navigationDividerColorDark": "#0f172a",
-        "backgroundColor": "#0f172a",
-        "enableNotifications": true,
-        "startUrl": "/kalisteniks-takip/",
-        "iconUrl": "https://tomeruh-create.github.io/kalisteniks-takip/icon-512.png",
-        "maskableIconUrl": "https://tomeruh-create.github.io/kalisteniks-takip/icon-512.png",
-        "splashScreenFadeOutDuration": 300,
-        "signingKey": {
-          "path": "../barflow.keystore",
-          "alias": "barflow"
-        },
-        "appVersionName": "1.0.0",
-        "appVersionCode": 1,
-        "shortcuts": [],
-        "generatorApp": "bubblewrap-cli",
-        "webManifestUrl": "https://tomeruh-create.github.io/kalisteniks-takip/manifest.json",
-        "fallbackType": "customtabs",
-        "enableSiteSettingsShortcut": true,
-        "isChromeOSOnly": false,
-        "isMetaQuest": false,
-        "orientation": "portrait"
-      }
-      EOF
-
-      bubblewrap update --manifest=twa-manifest.json || true
-      bubblewrap build --skipPwaValidation
-
-      # Üretilen imzalı APK dosyasını standart bir konuma kopyala
-      APK_PATH=$(find . -name "*signed*.apk" -o -name "app-release*.apk" | head -n 1)
-      echo "Found APK: $APK_PATH"
-      test -n "$APK_PATH"
-      cp "$APK_PATH" ../barflow-signed.apk
-
-  - name: Upload APK Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: BarFlow-APK
-      path: barflow-signed.apk
+... existing code ...
