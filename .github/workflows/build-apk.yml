@@ -1,18 +1,9 @@
-... existing code ...
+name: Build Signed APK
 
 on:
 workflow_dispatch:
 push:
 paths:
 - '.github/workflows/build-apk.yml'
-
-permissions:
-contents: read
-
-jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
 
 ... existing code ...
